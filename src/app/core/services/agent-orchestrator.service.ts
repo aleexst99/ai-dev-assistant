@@ -46,16 +46,16 @@ export class AgentOrchestratorService {
           this.addToolCallMessage(event.toolName!, event.toolCallId!);
         }
 
-        if (event.type === 'done') break;
+        if (event.type === 'done') {
+          this.updateLastMessageStatus('done');
+          break;
+        }
 
         if (event.type === 'error') {
           this.updateLastMessageStatus('error');
           break;
         }
       }
-
-      this.updateLastMessageStatus('done');
-
     } catch (error) {
       this.updateLastMessageStatus('error');
       console.error('Error sending message:', error);
