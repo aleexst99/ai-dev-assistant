@@ -1,0 +1,30 @@
+[
+  {
+    "id": "concise",
+    "label": "Respuestas concisas",
+    "description": "Responde de forma breve y directa, sin texto innecesario.",
+    "prompt": "Be concise. Avoid long explanations unless explicitly asked. Prefer short, direct answers.",
+    "enabled": true
+  },
+  {
+    "id": "code-first",
+    "label": "Código primero",
+    "description": "Muestra el código antes de la explicación.",
+    "prompt": "Always show code before any explanation. Lead with the implementation.",
+    "enabled": false
+  },
+  {
+    "id": "spanish",
+    "label": "Responder en español",
+    "description": "Todas las respuestas en español.",
+    "prompt": "Always respond in Spanish, regardless of the language of the input.",
+    "enabled": true
+  },
+  {
+    "id": "step-by-step",
+    "label": "Paso a paso",
+    "description": "Desglosa las respuestas en pasos numerados.",
+    "prompt": "When explaining or instructing, always use numbered steps.",
+    "enabled": false
+  }
+]

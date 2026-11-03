@@ -1,0 +1,65 @@
+<div class="chat-container">
+
+  <!-- Header -->
+  <div class="chat-header">
+    <span class="agent-name">AI Dev Assistant</span>
+    @if (config.activeSkill()) {
+      <span class="skill-badge">{{ config.activeSkill()!.label }}</span>
+    }
+    @if (orchestrator.hasMessages()) {
+      <button class="btn-clear" (click)="orchestrator.clearMessages()">
+        Limpiar chat
+      </button>
+    }
+  </div>
+
+  <!-- Messages -->
+  <div class="messages-list">
+
+    @if (!orchestrator.hasMessages()) {
+      <div class="empty-state">
+        <p>¿En qué puedo ayudarte hoy?</p>
+      </div>
+    }
+
+    @for (msg of orchestrator.messages(); track trackById($index, msg)) {
+      <div class="message" [class]="'message--' + msg.role" [class.message--streaming]="msg.status === 'streaming'">
+
+        <span class="message__role">
+          {{ msg.role === 'user' ? 'Tú' : msg.role === 'tool' ? '🔧 Tool' : 'Asistente' }}
+        </span>
+
+        <div class="message__content" [innerHTML]="parseMarkdown(msg.content)"></div>
+
+        @if (msg.status === 'streaming') {
+          <span class="cursor">▋</span>
+        }
+
+        @if (msg.status === 'error') {
+          <span class="error-badge">Error al responder</span>
+        }
+
+      </div>
+    }
+
+    <div #messagesEnd></div>
+  </div>
+
+  <!-- Input -->
+  <div class="chat-input">
+    <textarea
+      [value]="userInput()"
+      (input)="userInput.set($any($event.target).value)"
+      (keydown)="onKeydown($event)"
+      [disabled]="orchestrator.isLoading()"
+      placeholder="Escribe un mensaje... (Enter para enviar, Shift+Enter para nueva línea)"
+      rows="1">
+    </textarea>
+    <button
+      (click)="onSend()"
+      [disabled]="orchestrator.isLoading() || !userInput().trim()">
+      {{ orchestrator.isLoading() ? '...' : 'Enviar' }}
+    </button>
+  </div>
+
+</div>

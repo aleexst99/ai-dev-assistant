@@ -1,0 +1,58 @@
+# ai-dev-assistant
+
+Angular 17 standalone application — an AI agent shell with streaming chat, configurable rules/skills, and MCP tool integration.
+
+## Stack
+- Angular 17 (standalone components, Signals, lazy routes)
+- Anthropic API (claude-sonnet-4-6) via direct browser fetch with SSE streaming
+- MCP (Model Context Protocol) client over HTTP/JSON-RPC for external tools
+- SCSS with CSS custom properties (dark theme)
+
+## Architecture
+
+### Core Services (`src/app/core/services/`)
+
+**anthropic-api.service.ts**
+- `stream(messages, systemPrompt, tools?)` — async generator that yields `StreamEvent`
+- Handles SSE parsing, `text_delta`, `tool_use` (with `input_json_delta` accumulation), `content_block_stop`
+- API key read from `localStorage('anthropic_api_key')` at runtime
+
+**agent-config.service.ts**
+- Manages `rules: Signal<Rule[]>` and `activeSkill: Signal<Skill | null>`
+- `systemPrompt` computed signal builds final system prompt from active skill + enabled rules
+- `loadDefaults()` fetches JSON from `/assets/rules/` and `/assets/skills/`
+
+**agent-orchestrator.service.ts**
+- `messages: Signal<Message[]>` — full conversation history
+- `sendMessage(text)` → runs agentic loop: stream → detect tool_use → execute → stream again
+- `buildHistory()` converts messages to Anthropic API format (handles tool_result blocks)
+
+**mcp-client.service.ts**
+- `servers: Signal<McpServer[]>` — connected MCP servers
+- `connect(id)` — JSON-RPC `initialize` + `tools/list` handshake
+- `executeTool(name, input)` — JSON-RPC `tools/call`, tracked in `executions` signal
+- `toolsForAnthropicApi()` — converts tools to Anthropic tool schema format
+
+### Models (`src/app/core/models/`)
+- `message.model.ts` — `Message`, `ToolCall`, `ToolResult`, `MessageRole`, `MessageStatus`
+- `agent-config.model.ts` — `Rule`, `Skill`, `AgentConfig`
+- `tool.model.ts` — `McpTool`, `McpServer`, `ToolExecution`
+
+### Features (`src/app/features/`)
+- `chat/` — streaming chat UI, renders user/assistant/tool messages
+- `config/` — API key, model, agent name, skills selector, rules toggles, system prompt preview
+- `tools/` — MCP server management, tool list, execution history
+
+### Shared (`src/app/shared/`)
+- `pipes/active-rules.pipe.ts` — counts enabled rules for display
+
+## Assets
+- `/assets/rules/default-rules.json` — default rule set (concise, code-first, spanish, step-by-step)
+- `/assets/skills/default-skills.json` — skills (general, angular-dev, code-reviewer, mcp-agent)
+
+## Key conventions
+- All state via Angular Signals (`signal`, `computed`)
+- No NgRx, no RxJS observables for state
+- HTTP only for assets (HttpClient) and direct fetch for Anthropic/MCP APIs
+- Agentic loop in orchestrator: supports multi-turn tool use automatically
+- MCP protocol: JSON-RPC 2.0 over HTTP POST to `{serverUrl}/mcp`

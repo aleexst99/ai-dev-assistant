@@ -1,0 +1,71 @@
+<div class="tools-container">
+
+  <!-- Servidores MCP -->
+  <section class="section">
+    <h3 class="section-title">Servidores MCP</h3>
+    <p class="section-desc">Conecta y desconecta fuentes de herramientas</p>
+
+    <div class="servers-list">
+      @for (server of mcpClient.servers(); track server.id) {
+        <div class="server-card" [class.server-card--connected]="server.isConnected">
+          <div class="server-card__info">
+            <span class="server-card__name">{{ server.name }}</span>
+            <span class="server-card__tools">
+              {{ server.tools.length }} herramienta{{ server.tools.length !== 1 ? 's' : '' }}
+            </span>
+            <div class="server-card__tool-list">
+              @for (tool of server.tools; track tool.name) {
+                <span class="tool-badge">{{ tool.name }}</span>
+              }
+            </div>
+          </div>
+          <div class="server-card__actions">
+            <span class="status-dot" [class.status-dot--on]="server.isConnected"></span>
+            <button (click)="mcpClient.toggleServer(server.id)">
+              {{ server.isConnected ? 'Desconectar' : 'Conectar' }}
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Ejecuciones -->
+  <section class="section">
+    <h3 class="section-title">Historial de ejecuciones</h3>
+    <p class="section-desc">Herramientas invocadas durante la sesión</p>
+
+    @if (mcpClient.executions().length === 0) {
+      <p class="empty-text">Ninguna herramienta ejecutada todavía</p>
+    }
+
+    <div class="executions-list">
+      @for (exec of mcpClient.executions(); track exec.id) {
+        <div class="execution-item" [class]="getStatusClass(exec.status)">
+          <div class="execution-item__header">
+            <span class="execution-item__name">{{ exec.tool.name }}</span>
+            <span class="execution-item__server">{{ exec.tool.serverId }}</span>
+            <span class="execution-item__time">
+              {{ exec.startedAt | date:'HH:mm:ss' }}
+            </span>
+          </div>
+          <div class="execution-item__input">
+            <pre>{{ exec.input | json }}</pre>
+          </div>
+          @if (exec.output) {
+            <div class="execution-item__output">
+              <pre>{{ exec.output }}</pre>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    @if (mcpClient.executions().length > 0) {
+      <button class="btn-clear" (click)="mcpClient.clearExecutions()">
+        Limpiar historial
+      </button>
+    }
+  </section>
+
+</div>
