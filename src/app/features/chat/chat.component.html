@@ -55,11 +55,11 @@
       placeholder="Escribe un mensaje... (Enter para enviar, Shift+Enter para nueva línea)"
       rows="1">
     </textarea>
-    <button
-      (click)="onSend()"
-      [disabled]="orchestrator.isLoading() || !userInput().trim()">
-      {{ orchestrator.isLoading() ? '...' : 'Enviar' }}
-    </button>
+    @if (orchestrator.isLoading()) {
+      <button (click)="orchestrator.stop()">Detener</button>
+    } @else {
+      <button (click)="onSend()" [disabled]="!userInput().trim()">Enviar</button>
+    }
   </div>
 
 </div>

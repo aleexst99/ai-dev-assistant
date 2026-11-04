@@ -9,6 +9,8 @@ export class AgentOrchestratorService {
   private _messages = signal<Message[]>([]);
   private _isLoading = signal<boolean>(false);
 
+  private abortController: AbortController | null = null;
+
   readonly messages = this._messages.asReadonly();
   readonly isLoading = this._isLoading.asReadonly();
 
@@ -32,11 +34,17 @@ export class AgentOrchestratorService {
     this._messages.update(msgs => [...msgs, assistantMessage]);
 
     try {
+      this.abortController = new AbortController();
+
       // 3. Convertir historial al formato que espera la API
       const history = this.buildHistory();
 
       // 4. Llamar a la API y procesar el stream
-      for await (const event of this.anthropic.stream(history, this.config.systemPrompt())) {
+      for await (const event of this.anthropic.stream(
+        history,
+        this.config.systemPrompt(),
+        this.abortController.signal,
+      )) {
 
         if (event.type === 'text_delta' && event.text) {
           this.appendToLastMessage(event.text);
@@ -57,11 +65,20 @@ export class AgentOrchestratorService {
         }
       }
     } catch (error) {
-      this.updateLastMessageStatus('error');
-      console.error('Error sending message:', error);
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        this.updateLastMessageStatus('done');
+      } else {
+        this.updateLastMessageStatus('error');
+        console.error('Error sending message:', error);
+      }
     } finally {
       this._isLoading.set(false);
+      this.abortController = null;
     }
+  }
+
+  stop(): void {
+    this.abortController?.abort();
   }
 
   clearMessages(): void {

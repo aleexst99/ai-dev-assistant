@@ -23,9 +23,8 @@ export class AnthropicApiService {
   async *stream(
     messages: AnthropicMessage[],
     systemPrompt: string,
-    tools: object[] = [] // sin uso por ahora: las tools vuelven en la semana 4
+    signal?: AbortSignal,
   ): AsyncGenerator<StreamEvent> {
-
     const body = {
       messages,
       system: systemPrompt,
@@ -35,6 +34,7 @@ export class AnthropicApiService {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
+      signal,
     });
 
     if (!response.ok) {
