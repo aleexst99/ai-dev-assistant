@@ -6,6 +6,7 @@ export interface ToolCall {
   id: string;
   name: string;
   input: Record<string, unknown>;
+  status: 'running' | 'done' | 'error';
 }
 
 export interface ToolResult {
@@ -23,4 +24,9 @@ export interface Message {
   toolCalls?: ToolCall[];
   toolResult?: ToolResult;
   agentName?: string; // qué agente respondió (para A2A)
+}
+
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
 }
