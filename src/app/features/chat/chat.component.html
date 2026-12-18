@@ -26,9 +26,22 @@
       <div class="message" [class]="'message--' + msg.role" [class.message--streaming]="msg.status === 'streaming'">
 
         <span class="message__role">
-          {{ msg.role === 'user' ? 'Tú' : msg.role === 'tool' ? '🔧 Tool' : 'Asistente' }}
+          {{ msg.role === 'user' ? 'Tú' : 'Asistente' }}
         </span>
-
+        @if (msg.toolCalls?.length) {
+          <div class="tool-calls">
+            @for (call of msg.toolCalls; track call.id) {
+              <span class="tool-call" [attr.data-status]="call.status">
+                @switch (call.status) {
+                  @case ('running') { ⏳ }
+                  @case ('done') { ✓ }
+                  @case ('error') { ✕ }
+                }
+                {{ toolLabel(call.name) }}
+              </span>
+            }
+          </div>
+        }
         <div class="message__content" [innerHTML]="parseMarkdown(msg.content)"></div>
 
         @if (msg.status === 'streaming') {

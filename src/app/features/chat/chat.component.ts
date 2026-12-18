@@ -54,6 +54,14 @@ export class ChatComponent implements AfterViewChecked {
       .trim();
   }
 
+  toolLabel(name: string): string {
+    const labels: Record<string, string> = {
+      get_npm_package: 'Consultando npm',
+      search_repositories: 'Buscando en GitHub',
+    };
+    return labels[name] ?? name;
+  }
+
   trackById(_: number, msg: Message): string {
     return msg.id;
   }

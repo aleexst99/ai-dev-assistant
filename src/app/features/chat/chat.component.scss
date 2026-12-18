@@ -170,6 +170,32 @@
     &:disabled { background: #111; }
   }
 
+
+  .tool-calls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .tool-call {
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #a1a1aa;
+
+    &[data-status='running'] {
+      color: #c4b5fd;
+      border-color: #7c3aed;
+    }
+
+    &[data-status='error'] {
+      color: #f87171;
+      border-color: #f87171;
+    }
+  }
+
   button {
     background: #7c3aed;
     color: #fff;
