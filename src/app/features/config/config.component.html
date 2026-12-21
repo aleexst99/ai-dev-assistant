@@ -1,67 +1,20 @@
 <div class="config-container">
   <h2 class="section-title">Configuration</h2>
 
-  <!-- API Key -->
-  <section class="config-section">
-    <h3>API Key</h3>
-    <div class="api-key-row">
-      <input
-        [type]="apiKeyVisible() ? 'text' : 'password'"
-        [value]="apiKeyValue()"
-        (input)="apiKeyValue.set($any($event.target).value)"
-        placeholder="sk-ant-…"
-        class="text-input"
-      />
-      <button class="btn-icon" (click)="apiKeyVisible.set(!apiKeyVisible())" title="Toggle visibility">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path *ngIf="!apiKeyVisible()" d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-          <circle *ngIf="!apiKeyVisible()" cx="12" cy="12" r="3"/>
-          <path *ngIf="apiKeyVisible()" d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/>
-          <line *ngIf="apiKeyVisible()" x1="1" y1="1" x2="23" y2="23"/>
-        </svg>
-      </button>
-      <button class="btn-primary" (click)="saveApiKey()">Save</button>
-    </div>
-    <p class="hint">Stored in localStorage, never sent anywhere except Anthropic's API.</p>
-  </section>
-
-  <!-- Model -->
-  <section class="config-section">
-    <h3>Model</h3>
-    <select
-      class="select-input"
-      [value]="configService.model()"
-      (change)="configService.setModel($any($event.target).value)"
-    >
-      <option *ngFor="let m of models" [value]="m.id">{{ m.label }}</option>
-    </select>
-  </section>
-
-  <!-- Agent name -->
-  <section class="config-section">
-    <h3>Agent Name</h3>
-    <input
-      type="text"
-      class="text-input"
-      [value]="configService.agentName()"
-      (change)="configService.setAgentName($any($event.target).value)"
-      placeholder="AI Assistant"
-    />
-  </section>
-
   <!-- Skills -->
   <section class="config-section">
     <h3>Active Skill</h3>
     <div class="skills-grid">
-      <button
-        *ngFor="let skill of configService.availableSkills()"
-        class="skill-card"
-        [class.skill-card--active]="configService.activeSkill()?.id === skill.id"
-        (click)="configService.setSkill(skill.id)"
-      >
-        <span class="skill-card__label">{{ skill.label }}</span>
-        <span class="skill-card__desc">{{ skill.description }}</span>
-      </button>
+      @for (skill of configService.availableSkills(); track skill.id) {
+        <button
+          class="skill-card"
+          [class.skill-card--active]="configService.activeSkill()?.id === skill.id"
+          (click)="configService.setSkill(skill.id)"
+        >
+          <span class="skill-card__label">{{ skill.label }}</span>
+          <span class="skill-card__desc">{{ skill.description }}</span>
+        </button>
+      }
     </div>
   </section>
 
@@ -74,29 +27,35 @@
       </button>
     </div>
 
-    <div class="add-rule-form" *ngIf="showAddRule()">
-      <input type="text" class="text-input" placeholder="Label" [value]="newRuleLabel()" (input)="newRuleLabel.set($any($event.target).value)" />
-      <input type="text" class="text-input" placeholder="Description (optional)" [value]="newRuleDescription()" (input)="newRuleDescription.set($any($event.target).value)" />
-      <textarea class="text-input" placeholder="Prompt text added to system prompt when active" rows="3"
-        [value]="newRulePrompt()" (input)="newRulePrompt.set($any($event.target).value)"></textarea>
-      <button class="btn-primary" (click)="addRule()">Add Rule</button>
-    </div>
+    @if (showAddRule()) {
+      <div class="add-rule-form">
+        <input type="text" class="text-input" placeholder="Label"
+          [value]="newRuleLabel()" (input)="newRuleLabel.set($any($event.target).value)" />
+        <input type="text" class="text-input" placeholder="Description (optional)"
+          [value]="newRuleDescription()" (input)="newRuleDescription.set($any($event.target).value)" />
+        <textarea class="text-input" placeholder="Prompt text added to system prompt when active" rows="3"
+          [value]="newRulePrompt()" (input)="newRulePrompt.set($any($event.target).value)"></textarea>
+        <button class="btn-primary" (click)="addRule()">Add Rule</button>
+      </div>
+    }
 
     <div class="rules-list">
-      <div class="rule-item" *ngFor="let rule of configService.rules()">
-        <label class="rule-toggle">
-          <input type="checkbox" [checked]="rule.enabled" (change)="configService.toggleRule(rule.id)" />
-          <span class="rule-info">
-            <span class="rule-label">{{ rule.label }}</span>
-            <span class="rule-desc">{{ rule.description }}</span>
-          </span>
-        </label>
-        <button class="btn-icon btn-danger" (click)="configService.removeRule(rule.id)" title="Remove">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
-        </button>
-      </div>
+      @for (rule of configService.rules(); track rule.id) {
+        <div class="rule-item">
+          <label class="rule-toggle">
+            <input type="checkbox" [checked]="rule.enabled" (change)="configService.toggleRule(rule.id)" />
+            <span class="rule-info">
+              <span class="rule-label">{{ rule.label }}</span>
+              <span class="rule-desc">{{ rule.description }}</span>
+            </span>
+          </label>
+          <button class="btn-icon btn-danger" (click)="configService.removeRule(rule.id)" title="Remove">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      }
     </div>
   </section>
 
