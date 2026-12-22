@@ -43,5 +43,4 @@ Thumbs.db
 
 # Environments locales con secretos reales (nunca commitear)
 src/environments/*.local.ts
-src/environments/environment.ts
-src/environments/environment.production.ts
+
