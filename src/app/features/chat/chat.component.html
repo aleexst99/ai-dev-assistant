@@ -42,7 +42,7 @@
             }
           </div>
         }
-        <div class="message__content" [innerHTML]="parseMarkdown(msg.content)"></div>
+        <markdown class="message__content" [data]="msg.content"></markdown>
 
         @if (msg.status === 'streaming') {
           <span class="cursor">▋</span>
