@@ -42,14 +42,16 @@
             }
           </div>
         }
-        <markdown class="message__content" [data]="msg.content"></markdown>
+        @if (msg.content) {
+          <markdown class="message__content" [data]="msg.content"></markdown>
+        }
 
         @if (msg.status === 'streaming') {
           <span class="cursor">▋</span>
         }
 
         @if (msg.status === 'error') {
-          <span class="error-badge">Error al responder</span>
+          <span class="error-badge">{{ msg.error ?? 'Error al responder' }}</span>
         }
 
       </div>

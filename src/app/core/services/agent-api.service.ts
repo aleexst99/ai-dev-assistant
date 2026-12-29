@@ -22,7 +22,7 @@ export class AgentApiService {
     });
 
     if (!response.ok || !response.body) {
-      yield { type: 'error', message: `Error del servidor: ${response.status}` };
+      yield { type: 'error', message: this.errorMessage(response.status) };
       return;
     }
 
@@ -46,6 +46,18 @@ export class AgentApiService {
 
         if (event.type === 'done' || event.type === 'error') return;
       }
+    }
+  }
+
+  /** Traduce el código HTTP a un mensaje que el usuario entienda. */
+  private errorMessage(status: number): string {
+    switch (status) {
+      case 429:
+        return 'Has hecho demasiadas peticiones. Espera un minuto y vuelve a intentarlo.';
+      case 400:
+        return 'La petición no es válida. Prueba a limpiar el chat y volver a escribir.';
+      default:
+        return `El servidor ha fallado (${status}). Inténtalo de nuevo en unos segundos.`;
     }
   }
 }

@@ -23,6 +23,7 @@ export interface Message {
   timestamp: Date;
   toolCalls?: ToolCall[];
   toolResult?: ToolResult;
+  error?: string; // mensaje para el usuario cuando status es 'error'
   agentName?: string; // qué agente respondió (para A2A)
 }
 
