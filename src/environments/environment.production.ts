@@ -1,4 +1,5 @@
 export const environment = {
   production: true,
-  apiUrl: '', // la URL del gateway desplegado, cuando lo despliegues (semana 8)
+  // Gateway desplegado en Render. No es un secreto: la clave vive solo en el gateway.
+  apiUrl: 'https://ai-gateway-dpwz.onrender.com',
 };
