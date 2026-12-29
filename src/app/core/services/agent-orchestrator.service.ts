@@ -62,7 +62,7 @@ export class AgentOrchestratorService {
             this.updateStatus(id, 'done');
             break;
           case 'error':
-            this.updateStatus(id, 'error');
+            this.setError(id, event.message);
             console.error('Error del agente:', event.message);
             break;
         }
@@ -72,7 +72,8 @@ export class AgentOrchestratorService {
       if (error instanceof DOMException && error.name === 'AbortError') {
         this.updateStatus(id, 'done');
       } else {
-        this.updateStatus(id, 'error');
+        // fetch lanza TypeError si no llega al servidor (apagado, sin red, CORS)
+        this.setError(id, 'No se ha podido conectar con el servidor. Comprueba tu conexión.');
         console.error('Error sending message:', error);
       }
     } finally {
@@ -121,6 +122,10 @@ export class AgentOrchestratorService {
 
   private updateStatus(id: string, status: Message['status']): void {
     this.updateMessage(id, m => ({ ...m, status }));
+  }
+
+  private setError(id: string, error: string): void {
+    this.updateMessage(id, m => ({ ...m, status: 'error', error }));
   }
 
   private addToolCall(id: string, call: ToolCall): void {
