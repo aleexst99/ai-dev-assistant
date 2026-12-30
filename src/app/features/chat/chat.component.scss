@@ -170,6 +170,30 @@
     &:disabled { background: #111; }
   }
 
+  .access-form {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    label { color: #a1a1aa; font-size: 14px; white-space: nowrap; }
+
+    input {
+      flex: 1;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+      background: #1a1a1a;
+      color: #f0f0f0;
+
+      &::placeholder { color: #4b5563; }
+      &:focus { border-color: #7c3aed; }
+    }
+  }
+
 
   .tool-calls {
     display: flex;

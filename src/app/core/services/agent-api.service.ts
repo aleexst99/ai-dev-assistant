@@ -1,12 +1,14 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { AgentEvent } from '../models/agent-event.model';
 import { ChatMessage } from '../models/message.model';
+import { AccessCodeService } from './access-code.service';
 
 @Injectable({ providedIn: 'root' })
 export class AgentApiService {
 
   private readonly API_URL = `${environment.apiUrl}/llm/agent/stream`;
+  private readonly accessCode = inject(AccessCodeService);
 
   async *stream(
     messages: ChatMessage[],
@@ -16,12 +18,17 @@ export class AgentApiService {
 
     const response = await fetch(this.API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-access-code': this.accessCode.code(),
+      },
       body: JSON.stringify({ messages, system }),
       signal,
     });
 
     if (!response.ok || !response.body) {
+      // Código incorrecto: lo borramos para que el chat lo vuelva a pedir
+      if (response.status === 401) this.accessCode.clear();
       yield { type: 'error', message: this.errorMessage(response.status) };
       return;
     }
@@ -52,6 +59,8 @@ export class AgentApiService {
   /** Traduce el código HTTP a un mensaje que el usuario entienda. */
   private errorMessage(status: number): string {
     switch (status) {
+      case 401:
+        return 'El código de acceso no es correcto. Vuelve a introducirlo.';
       case 429:
         return 'Has hecho demasiadas peticiones. Espera un minuto y vuelve a intentarlo.';
       case 400:
