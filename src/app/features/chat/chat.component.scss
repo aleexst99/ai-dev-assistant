@@ -170,6 +170,15 @@
     &:disabled { background: #111; }
   }
 
+  flex-wrap: wrap;
+
+  .access-error {
+    flex-basis: 100%;
+    margin: 0;
+    color: #f87171;
+    font-size: 13px;
+  }
+
   .access-form {
     flex: 1;
     display: flex;

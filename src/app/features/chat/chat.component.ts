@@ -24,6 +24,8 @@ export class ChatComponent implements AfterViewChecked {
 
   userInput = signal('');
   codeInput = signal('');
+  checkingCode = signal(false);
+  codeError = signal('');
 
   ngAfterViewChecked(): void {
     this.scrollToBottom();
@@ -36,11 +38,23 @@ export class ChatComponent implements AfterViewChecked {
     await this.orchestrator.sendMessage(text);
   }
 
-  onSaveCode(): void {
+  async onSaveCode(): Promise<void> {
     const code = this.codeInput().trim();
-    if (!code) return;
-    this.accessCode.set(code);
-    this.codeInput.set('');
+    if (!code || this.checkingCode()) return;
+
+    this.checkingCode.set(true);
+    this.codeError.set('');
+
+    const result = await this.accessCode.verifyAndSave(code);
+
+    this.checkingCode.set(false);
+    if (result === 'ok') {
+      this.codeInput.set('');
+    } else if (result === 'invalid') {
+      this.codeError.set('Código incorrecto.');
+    } else {
+      this.codeError.set('No se ha podido comprobar el código. Inténtalo de nuevo en un momento.');
+    }
   }
 
   onKeydown(event: KeyboardEvent): void {
