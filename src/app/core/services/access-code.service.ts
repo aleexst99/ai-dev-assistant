@@ -1,4 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { environment } from '../../../environments/environment';
 
 const STORAGE_KEY = 'access-code';
 
@@ -15,6 +16,29 @@ export class AccessCodeService {
 
   readonly code = this._code.asReadonly();
   readonly hasCode = computed(() => this._code().length > 0);
+
+  /**
+   * Pregunta al gateway si el código es válido (POST /auth/verify).
+   * Solo lo guarda si lo es. Devuelve:
+   * - 'ok': código válido y guardado
+   * - 'invalid': el gateway ha respondido 401
+   * - 'error': no se ha podido comprobar (sin conexión, límite de peticiones…)
+   */
+  async verifyAndSave(code: string): Promise<'ok' | 'invalid' | 'error'> {
+    const value = code.trim();
+    try {
+      const response = await fetch(`${environment.apiUrl}/auth/verify`, {
+        method: 'POST',
+        headers: { 'x-access-code': value },
+      });
+      if (response.status === 401) return 'invalid';
+      if (!response.ok) return 'error';
+      this.set(value);
+      return 'ok';
+    } catch {
+      return 'error';
+    }
+  }
 
   set(code: string): void {
     const value = code.trim();

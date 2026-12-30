@@ -71,10 +71,18 @@
           type="password"
           autocomplete="off"
           [value]="codeInput()"
-          (input)="codeInput.set($any($event.target).value)"
+          (input)="codeInput.set($any($event.target).value); codeError.set('')"
+          [disabled]="checkingCode()"
+          [attr.aria-invalid]="codeError() ? true : null"
+          aria-describedby="access-code-error"
           placeholder="Introduce el código" />
-        <button type="submit" [disabled]="!codeInput().trim()">Entrar</button>
+        <button type="submit" [disabled]="!codeInput().trim() || checkingCode()">
+          {{ checkingCode() ? 'Comprobando…' : 'Entrar' }}
+        </button>
       </form>
+      @if (codeError()) {
+        <p id="access-code-error" class="access-error" role="alert">{{ codeError() }}</p>
+      }
     } @else {
       <textarea
         [value]="userInput()"
