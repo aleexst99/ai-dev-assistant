@@ -62,18 +62,33 @@
 
   <!-- Input -->
   <div class="chat-input">
-    <textarea
-      [value]="userInput()"
-      (input)="userInput.set($any($event.target).value)"
-      (keydown)="onKeydown($event)"
-      [disabled]="orchestrator.isLoading()"
-      placeholder="Escribe un mensaje... (Enter para enviar, Shift+Enter para nueva línea)"
-      rows="1">
-    </textarea>
-    @if (orchestrator.isLoading()) {
-      <button (click)="orchestrator.stop()">Detener</button>
+    @if (!accessCode.hasCode()) {
+      <!-- Sin código: lo pedimos antes de dejar escribir -->
+      <form class="access-form" (submit)="$event.preventDefault(); onSaveCode()">
+        <label for="access-code">Código de acceso de la demo</label>
+        <input
+          id="access-code"
+          type="password"
+          autocomplete="off"
+          [value]="codeInput()"
+          (input)="codeInput.set($any($event.target).value)"
+          placeholder="Introduce el código" />
+        <button type="submit" [disabled]="!codeInput().trim()">Entrar</button>
+      </form>
     } @else {
-      <button (click)="onSend()" [disabled]="!userInput().trim()">Enviar</button>
+      <textarea
+        [value]="userInput()"
+        (input)="userInput.set($any($event.target).value)"
+        (keydown)="onKeydown($event)"
+        [disabled]="orchestrator.isLoading()"
+        placeholder="Escribe un mensaje... (Enter para enviar, Shift+Enter para nueva línea)"
+        rows="1">
+      </textarea>
+      @if (orchestrator.isLoading()) {
+        <button (click)="orchestrator.stop()">Detener</button>
+      } @else {
+        <button (click)="onSend()" [disabled]="!userInput().trim()">Enviar</button>
+      }
     }
   </div>
 

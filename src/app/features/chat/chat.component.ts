@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AgentOrchestratorService } from '../../core/services/agent-orchestrator.service';
 import { AgentConfigService } from '../../core/services/agent-config.service';
+import { AccessCodeService } from '../../core/services/access-code.service';
 import { Message } from '../../core/models/message.model';
 import { MarkdownComponent } from 'ngx-markdown';
 
@@ -19,8 +20,10 @@ export class ChatComponent implements AfterViewChecked {
 
   orchestrator = inject(AgentOrchestratorService);
   config = inject(AgentConfigService);
+  accessCode = inject(AccessCodeService);
 
   userInput = signal('');
+  codeInput = signal('');
 
   ngAfterViewChecked(): void {
     this.scrollToBottom();
@@ -31,6 +34,13 @@ export class ChatComponent implements AfterViewChecked {
     if (!text) return;
     this.userInput.set('');
     await this.orchestrator.sendMessage(text);
+  }
+
+  onSaveCode(): void {
+    const code = this.codeInput().trim();
+    if (!code) return;
+    this.accessCode.set(code);
+    this.codeInput.set('');
   }
 
   onKeydown(event: KeyboardEvent): void {

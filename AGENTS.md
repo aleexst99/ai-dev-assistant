@@ -116,6 +116,7 @@ Note: once a user changes their rules, they are saved in `localStorage` under `a
 ## Never do this
 
 - **Never put an API key in this app or call an LLM provider directly.** Everything in the browser is public: the bundle, `localStorage` and request headers are visible in DevTools. The key lives only in the gateway's `.env`.
+- **The demo access code is not a secret key.** `AccessCodeService` keeps it in `localStorage` (key `access-code`) and `AgentApiService` sends it as `x-access-code`. On a `401` the service clears it so the chat asks again. It only limits who can use the demo; never reuse this pattern for real credentials.
 - **Never send `model`, `max_tokens` or other provider settings from the frontend.** The gateway decides them for cost and security, and its validation rejects unknown fields with a 400.
 - **Never change `AgentEvent` on one side only.** The frontend and the gateway would silently disagree.
 - **Never use `bypassSecurityTrustHtml` on model output.** The model's text is untrusted content and is rendered through `[innerHTML]`, which Angular sanitizes.
