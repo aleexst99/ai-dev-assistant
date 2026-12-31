@@ -75,4 +75,4 @@ src/assets/          # Default rules and skills (JSON)
 
 ## Stack
 
-Angular 17 · TypeScript · Signals · RxJS · ngx-markdown · SCSS · deployed on Vercel
+Angular 22 · TypeScript · Signals · RxJS · ngx-markdown · SCSS · deployed on Vercel

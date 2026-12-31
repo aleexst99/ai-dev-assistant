@@ -97,6 +97,7 @@ A text chunk can split a word or a Markdown token in half. Always concatenate ch
 ## Angular conventions
 
 - **Standalone components only.** No NgModules.
+- **Zone.js and `ChangeDetectionStrategy.Eager` are intentional for now.** The chat scrolls in `ngAfterViewChecked`, so removing them needs another way to follow new messages.
 - **Signals for state.** Private writable signal (`_messages`) plus a public read-only version (`messages = this._messages.asReadonly()`). Derived values use `computed()`. No `BehaviorSubject` for UI state.
 - **Immutable updates.** Change state with `signal.update(...)` returning new arrays and objects; never mutate in place.
 - **Update by id, never by position.** Find the item to change by its `id` (see `updateMessage` in the orchestrator). Never assume "the last message" is the one to update.

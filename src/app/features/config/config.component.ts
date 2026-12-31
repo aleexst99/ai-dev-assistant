@@ -1,11 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { AgentConfigService } from '../../core/services/agent-config.service';
 
 @Component({
   selector: 'app-config',
-  standalone: true,
   imports: [],
   templateUrl: './config.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './config.component.scss'
 })
 export class ConfigComponent {
