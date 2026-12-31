@@ -145,6 +145,12 @@
   }
 }
 
+.waking {
+  margin: 0;
+  padding: 10px 10%;
+  color: #c4b5fd;
+}
+
 .chat-input {
   display: flex;
   gap: 8px;
@@ -182,6 +188,7 @@
   .access-form {
     flex: 1;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
 
@@ -189,6 +196,7 @@
 
     input {
       flex: 1;
+      min-width: 0;
       border: 1px solid #2a2a2a;
       border-radius: 10px;
       padding: 10px 14px;

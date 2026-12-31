@@ -1,5 +1,6 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
+import { GatewayStatusService } from './gateway-status.service';
 
 const STORAGE_KEY = 'access-code';
 
@@ -12,6 +13,7 @@ const STORAGE_KEY = 'access-code';
  */
 @Injectable({ providedIn: 'root' })
 export class AccessCodeService {
+  private readonly gateway = inject(GatewayStatusService);
   private readonly _code = signal<string>(this.load());
 
   readonly code = this._code.asReadonly();
@@ -26,6 +28,7 @@ export class AccessCodeService {
    */
   async verifyAndSave(code: string): Promise<'ok' | 'invalid' | 'error'> {
     const value = code.trim();
+    if (!(await this.gateway.ensureAwake())) return 'error';
     try {
       const response = await fetch(`${environment.apiUrl}/auth/verify`, {
         method: 'POST',

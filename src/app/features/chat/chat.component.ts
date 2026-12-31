@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { AgentOrchestratorService } from '../../core/services/agent-orchestrator.service';
 import { AgentConfigService } from '../../core/services/agent-config.service';
 import { AccessCodeService } from '../../core/services/access-code.service';
+import { GatewayStatusService } from '../../core/services/gateway-status.service';
 import { Message } from '../../core/models/message.model';
 import { MarkdownComponent } from 'ngx-markdown';
 
@@ -21,11 +22,17 @@ export class ChatComponent implements AfterViewChecked {
   orchestrator = inject(AgentOrchestratorService);
   config = inject(AgentConfigService);
   accessCode = inject(AccessCodeService);
+  gateway = inject(GatewayStatusService);
 
   userInput = signal('');
   codeInput = signal('');
   checkingCode = signal(false);
   codeError = signal('');
+
+  constructor() {
+    // Lo despertamos ya, para que esté listo cuando el usuario escriba
+    this.gateway.ensureAwake();
+  }
 
   ngAfterViewChecked(): void {
     this.scrollToBottom();

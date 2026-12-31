@@ -60,6 +60,13 @@
     <div #messagesEnd></div>
   </div>
 
+  <!-- Aviso mientras el gateway arranca -->
+  <div role="status">
+    @if (gateway.waking()) {
+      <p class="waking">Despertando el servidor… La primera vez puede tardar hasta un minuto.</p>
+    }
+  </div>
+
   <!-- Input -->
   <div class="chat-input">
     @if (!accessCode.hasCode()) {

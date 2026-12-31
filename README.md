@@ -17,6 +17,7 @@ The app never talks to an AI provider directly. The API key stays in the gateway
 - **Live tool status:** each tool call appears in the conversation as running, done or failed.
 - **Skills:** switch the agent's role, for example Angular code generator or code reviewer.
 - **Editable rules** that are combined with the skill into the system prompt, with a preview.
+- **Cold starts handled.** The gateway sleeps on a free plan. The app waits for its health check before calling the agent and tells the user, so a paid request is never sent twice.
 - **Clear error messages** for a wrong access code, too many requests or a server failure.
 
 ## How it works
