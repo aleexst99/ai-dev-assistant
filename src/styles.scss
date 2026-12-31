@@ -28,3 +28,50 @@ html, body {
 ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
 
 * { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+
+// ngx-markdown inserta HTML que no lleva los atributos de encapsulación de Angular:
+// los estilos del componente no le llegan, así que van aquí.
+.message__content {
+  // Conserva los saltos de línea dentro de un párrafo, no los que hay entre bloques
+  p, li { white-space: pre-line; }
+
+  > :first-child { margin-top: 0; }
+  > :last-child { margin-bottom: 0; }
+
+  p { margin: 8px 0; }
+  h1, h2, h3 { margin: 12px 0 4px; font-size: 15px; font-weight: 600; }
+  ul, ol { padding-left: 20px; margin: 6px 0; }
+  li { margin: 2px 0; }
+  a { color: #a78bfa; }
+
+  code {
+    background: #0f0f0f;
+    color: #c4b5fd;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 13px;
+  }
+
+  pre {
+    margin: 8px 0;
+    padding: 12px 14px;
+    overflow-x: auto;
+    background: #0f0f0f;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+
+    code { padding: 0; background: none; color: #e5e7eb; }
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 8px 0;
+    font-size: 13px;
+  }
+
+  th, td { border: 1px solid #2a2a2a; padding: 6px 12px; text-align: left; }
+  th { background: #1f1f1f; }
+}
