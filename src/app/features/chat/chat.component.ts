@@ -1,5 +1,4 @@
 import { Component, inject, signal, ViewChild, ElementRef, AfterViewChecked } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AgentOrchestratorService } from '../../core/services/agent-orchestrator.service';
 import { AgentConfigService } from '../../core/services/agent-config.service';
@@ -10,7 +9,7 @@ import { MarkdownComponent } from 'ngx-markdown';
 
 @Component({
   selector: 'app-chat',
-  imports: [CommonModule, FormsModule, MarkdownComponent],
+  imports: [FormsModule, MarkdownComponent],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss'
 })
