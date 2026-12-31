@@ -1,4 +1,4 @@
-import { Component, inject, signal, ViewChild, ElementRef, AfterViewChecked } from '@angular/core';
+import { Component, inject, signal, ViewChild, ElementRef, AfterViewChecked, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AgentOrchestratorService } from '../../core/services/agent-orchestrator.service';
 import { AgentConfigService } from '../../core/services/agent-config.service';
@@ -11,6 +11,7 @@ import { MarkdownComponent } from 'ngx-markdown';
   selector: 'app-chat',
   imports: [FormsModule, MarkdownComponent],
   templateUrl: './chat.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './chat.component.scss'
 })
 export class ChatComponent implements AfterViewChecked {
