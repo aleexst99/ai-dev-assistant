@@ -3,7 +3,6 @@ import { AgentConfigService } from '../../core/services/agent-config.service';
 
 @Component({
   selector: 'app-config',
-  standalone: true,
   imports: [],
   templateUrl: './config.component.html',
   styleUrl: './config.component.scss'

@@ -10,8 +10,7 @@ import { MarkdownComponent } from 'ngx-markdown';
 
 @Component({
   selector: 'app-chat',
-  standalone: true,
-  imports: [CommonModule, FormsModule,MarkdownComponent],
+  imports: [CommonModule, FormsModule, MarkdownComponent],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss'
 })

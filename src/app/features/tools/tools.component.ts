@@ -5,7 +5,6 @@ import { DatePipe, JsonPipe } from '@angular/common';
 
 @Component({
   selector: 'app-tools',
-  standalone: true,
   imports: [CommonModule, DatePipe, JsonPipe],
   templateUrl: './tools.component.html',
   styleUrl: './tools.component.scss'
