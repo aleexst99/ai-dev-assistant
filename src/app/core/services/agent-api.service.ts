@@ -3,18 +3,26 @@ import { environment } from '../../../environments/environment';
 import { AgentEvent } from '../models/agent-event.model';
 import { ChatMessage } from '../models/message.model';
 import { AccessCodeService } from './access-code.service';
+import { GatewayStatusService } from './gateway-status.service';
 
 @Injectable({ providedIn: 'root' })
 export class AgentApiService {
 
   private readonly API_URL = `${environment.apiUrl}/llm/agent/stream`;
   private readonly accessCode = inject(AccessCodeService);
+  private readonly gateway = inject(GatewayStatusService);
 
   async *stream(
     messages: ChatMessage[],
     system: string,
     signal?: AbortSignal,
   ): AsyncGenerator<AgentEvent> {
+
+    // Esperamos aquí para no repetir nunca el POST, que gasta tokens
+    if (!(await this.untilAwake(signal))) {
+      yield { type: 'error', message: 'El servidor no responde. Inténtalo de nuevo en unos minutos.' };
+      return;
+    }
 
     const response = await fetch(this.API_URL, {
       method: 'POST',
@@ -54,6 +62,15 @@ export class AgentApiService {
         if (event.type === 'done' || event.type === 'error') return;
       }
     }
+  }
+
+  /** Espera al gateway, pero se corta con AbortError si el usuario pulsa Detener. */
+  private untilAwake(signal?: AbortSignal): Promise<boolean> {
+    return new Promise((resolve, reject) => {
+      signal?.throwIfAborted();
+      signal?.addEventListener('abort', () => reject(signal.reason), { once: true });
+      this.gateway.ensureAwake().then(resolve, reject);
+    });
   }
 
   /** Traduce el código HTTP a un mensaje que el usuario entienda. */

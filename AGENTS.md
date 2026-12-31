@@ -47,6 +47,7 @@ src/app/
 │   │   └── tool.model.ts           # McpServer, McpTool (simulated MCP panel only)
 │   └── services/
 │       ├── agent-api.service.ts          # Transport: POST to the gateway, yields AgentEvents
+│       ├── gateway-status.service.ts     # Waits for the gateway's health check before any request
 │       ├── agent-orchestrator.service.ts # Conversation state; turns events into messages
 │       ├── agent-config.service.ts       # Rules, skills and the composed system prompt
 │       └── mcp-client.service.ts         # SIMULATED MCP servers; not used by the agent
@@ -65,6 +66,7 @@ src/assets/
 | Piece | Owns | Must not |
 | --- | --- | --- |
 | `AgentApiService` | HTTP request to `/llm/agent/stream`, reading the SSE stream, yielding `AgentEvent`s | Hold UI state or know about messages |
+| `GatewayStatusService` | Polling `GET /` until the gateway is awake, the `waking` signal | Call paid endpoints |
 | `AgentOrchestratorService` | The `messages` signal, `sendMessage`, `stop`, applying each event to the assistant message | Call `fetch` directly or parse SSE |
 | `AgentConfigService` | Loading rules and skills, persisting user changes, the `systemPrompt` computed | Know about the chat or the gateway |
 | Components | Rendering and user input | Contain business logic; they delegate to services |
@@ -73,7 +75,7 @@ src/assets/
 
 1. `ChatComponent` calls `orchestrator.sendMessage(text)`.
 2. The orchestrator appends the user message and an empty assistant message (status `streaming`), and reads `config.systemPrompt()`.
-3. `AgentApiService.stream()` POSTs `{ messages, system }` to the gateway, with an `AbortSignal`.
+3. `AgentApiService.stream()` waits for `GatewayStatusService.ensureAwake()` (the gateway sleeps on a free plan), then POSTs `{ messages, system }` to the gateway, with an `AbortSignal`.
 4. The gateway runs the agent and streams `AgentEvent`s as SSE lines (`data: {json}`).
 5. For each event, the orchestrator updates the assistant message **by id**: appends text, adds or updates a `ToolCall`, or sets the final status.
 6. Components re-render automatically because the state is signals.
@@ -117,6 +119,7 @@ Note: once a user changes their rules, they are saved in `localStorage` under `a
 
 - **Never put an API key in this app or call an LLM provider directly.** Everything in the browser is public: the bundle, `localStorage` and request headers are visible in DevTools. The key lives only in the gateway's `.env`.
 - **The demo access code is not a secret key.** `AccessCodeService` keeps it in `localStorage` (key `access-code`) and `AgentApiService` sends it as `x-access-code`. On a `401` the service clears it so the chat asks again. It only limits who can use the demo; never reuse this pattern for real credentials.
+- **Never retry the agent request automatically.** Each call spends tokens. Retry only the free health check, as `GatewayStatusService` does.
 - **Never send `model`, `max_tokens` or other provider settings from the frontend.** The gateway decides them for cost and security, and its validation rejects unknown fields with a 400.
 - **Never change `AgentEvent` on one side only.** The frontend and the gateway would silently disagree.
 - **Never use `bypassSecurityTrustHtml` on model output.** The model's text is untrusted content and is rendered through `[innerHTML]`, which Angular sanitizes.
@@ -134,4 +137,4 @@ Note: once a user changes their rules, they are saved in `localStorage` under `a
 - `ChatComponent.parseMarkdown` is a minimal hand-written parser: code blocks and links do not render correctly. Planned replacement: `ngx-markdown`.
 - The MCP panel (`features/tools`, `McpClientService`) is simulated. Planned: real MCP servers connected through the gateway.
 - On the chat page the top navigation bar is pushed out of view by the chat layout.
-- Unit test coverage is minimal (`app.component.spec.ts` only).
+- Unit test coverage is minimal (`app.component.spec.ts` and `gateway-status.service.spec.ts`).
